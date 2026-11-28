@@ -1,0 +1,80 @@
+<Window x:Class="PcHealth.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PcHealth.App"
+        Title="PC Health Cleaner" Height="640" Width="960" MinHeight="420" MinWidth="640"
+        WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
+
+    <DockPanel Margin="20">
+        <!-- Header -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="PC Health Cleaner" FontSize="24" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- Actions -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="Scan" Command="{Binding ScanCommand}" />
+            <Button DockPanel.Dock="Left" Content="Clean selected" Command="{Binding CleanCommand}" />
+            <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" Margin="8,0"
+                      IsChecked="{Binding UseRecycleBin}"
+                      Content="Send to Recycle Bin (recommended)" />
+            <Button DockPanel.Dock="Right" Content="Open log folder" Command="{Binding OpenLogCommand}" Margin="0" />
+            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0"
+                       FontWeight="SemiBold" Text="{Binding SelectionSummary}" />
+        </DockPanel>
+
+        <ProgressBar DockPanel.Dock="Bottom" Height="4" IsIndeterminate="True" Margin="0,8,0,0"
+                     Visibility="{Binding Busy, Converter={StaticResource BoolToVisibility}}" />
+
+        <!-- Review list: one expandable group per cleaner -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Expander Margin="0,0,0,8" Padding="8" BorderBrush="#E5E7EB" BorderThickness="1">
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding AllSelected}" IsThreeState="False" VerticalAlignment="Center" />
+                                    <StackPanel Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" />
+                                        <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Muted}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding Warnings}" Foreground="#B45309" TextWrapping="Wrap" Margin="0,0,0,8"
+                                           Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVisibility}}" />
+                                <ListView ItemsSource="{Binding Items}" MaxHeight="320"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="" Width="36">
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox IsChecked="{Binding IsSelected}" />
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                            <GridViewColumn Header="Size" Width="90" DisplayMemberBinding="{Binding Size}" />
+                                            <GridViewColumn Header="Why" Width="170" DisplayMemberBinding="{Binding Reason}" />
+                                            <GridViewColumn Header="File" Width="560" DisplayMemberBinding="{Binding Path}" />
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -65,7 +65,7 @@ public sealed class FixedCleaner(string root, params ScanItem[] items) : ICleane
     public string Id => "fixed";
     public string Name => "Fixed";
     public string Description => "Test cleaner";
-    public IReadOnlyList<string> AllowedRoots { get; } = [root];
+    public IReadOnlyList<ScanTarget> Targets { get; } = [new ScanTarget(root, "test")];
 
     public Task<ScanResult> ScanAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new ScanResult(Id, Name, items, []));

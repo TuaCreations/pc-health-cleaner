@@ -9,12 +9,17 @@ public static class SafetyGuard
     private static readonly StringComparison PathComparison =
         OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
+    /// <summary>Convenience overload: each root allows every file beneath it.</summary>
+    public static bool IsSafeToRemove(string path, IEnumerable<string> allowedRoots, out string? reason) =>
+        IsSafeToRemove(path, allowedRoots.Select(r => new ScanTarget(r, "")), out reason);
+
     /// <summary>
-    /// True when <paramref name="path"/> is strictly inside one of the allowed
-    /// roots (never the root itself) and no folder on the way is a symbolic
-    /// link or junction that could point somewhere else.
+    /// True when <paramref name="path"/> is covered by one of the targets
+    /// (strictly inside its folder, matching its pattern) and nothing between
+    /// the folder and the file is a symbolic link or junction that could point
+    /// somewhere else.
     /// </summary>
-    public static bool IsSafeToRemove(string path, IEnumerable<string> allowedRoots, out string? reason)
+    public static bool IsSafeToRemove(string path, IEnumerable<ScanTarget> targets, out string? reason)
     {
         string full;
         try
@@ -27,19 +32,16 @@ public static class SafetyGuard
             return false;
         }
 
-        string? root = allowedRoots
-            .Select(Normalize)
-            .Where(r => r is not null)
-            .FirstOrDefault(r => full.StartsWith(r! + Path.DirectorySeparatorChar, PathComparison));
-
-        if (root is null)
+        var target = targets.FirstOrDefault(t => t.Covers(full));
+        if (target is null)
         {
             reason = "Outside the folders this cleaner is allowed to touch.";
             return false;
         }
 
-        // Walk from the file up to the root. If anything on the way (including
-        // the file itself) is a link, the real target could be anywhere.
+        // Walk from the file up to the target folder. If anything on the way
+        // (including the file itself) is a link, the real target could be anywhere.
+        var root = target.NormalizedFolder!;
         string? current = full;
         while (current is not null && !string.Equals(current, root, PathComparison))
         {
@@ -59,8 +61,7 @@ public static class SafetyGuard
     {
         try
         {
-            var attributes = File.GetAttributes(path);
-            return attributes.HasFlag(FileAttributes.ReparsePoint);
+            return File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
         }
         catch (FileNotFoundException)
         {
@@ -69,22 +70,6 @@ public static class SafetyGuard
         catch (DirectoryNotFoundException)
         {
             return false;
-        }
-    }
-
-    private static string? Normalize(string root)
-    {
-        if (string.IsNullOrWhiteSpace(root))
-        {
-            return null;
-        }
-        try
-        {
-            return Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
-        }
-        catch
-        {
-            return null;
         }
     }
 }

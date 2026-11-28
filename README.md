@@ -9,6 +9,19 @@ A free, open Windows app that keeps a PC tidy and fast, without a yearly subscri
 - **Everything is logged.** Each scan and clean is written to `%LOCALAPPDATA%\PcHealthCleaner\logs`.
 - **No registry "cleaning".** It doesn't measurably speed Windows up and can break programs, so this app doesn't do it.
 
+## What it cleans today
+
+| Cleaner | What it removes | Kept back |
+|---|---|---|
+| Temporary files | Your temp folder and the Windows temp folder | Files changed in the last 2 days |
+| Browser caches | Cache folders for Chrome, Edge, Brave and Firefox. Never history, passwords, cookies or bookmarks | Files changed in the last hour |
+| Windows Update leftovers | Already-used update downloads and Delivery Optimization cache | Files from the last 10 days |
+| Crash dumps and error reports | `.dmp` files, `MEMORY.DMP`, Windows Error Reporting archives | Reports from the last day |
+| Thumbnail cache | Explorer `thumbcache_*.db` and `iconcache_*.db` | Files Explorer has open |
+
+The Recycle Bin card shows its size and can empty it (with a confirmation, since that one is permanent).
+Some Windows folders need administrator rights. The app says when that's the case and offers **Restart as admin**.
+
 ## Roadmap
 
 1. Foundation and safety: scan, review, clean flow, Recycle Bin, logging, first cleaner (temp files)

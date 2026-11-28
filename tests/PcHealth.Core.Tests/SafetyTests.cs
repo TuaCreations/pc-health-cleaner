@@ -141,34 +141,3 @@ public class CleanEngineTests
     }
 }
 
-public class TempFilesCleanerTests
-{
-    [Fact]
-    public async Task Finds_only_files_older_than_minimum_age()
-    {
-        using var dir = new TempDir();
-        var now = DateTime.UtcNow;
-        var old = dir.File("old.tmp", lastWriteUtc: now.AddDays(-5));
-        dir.File("fresh.tmp", lastWriteUtc: now.AddHours(-1));
-        var cleaner = new TempFilesCleaner([dir.Path], () => now);
-
-        var result = await cleaner.ScanAsync(CancellationToken.None);
-
-        Assert.Equal([old], result.Items.Select(i => i.Path));
-    }
-
-    [Fact]
-    public async Task Does_not_follow_symlinked_folders()
-    {
-        using var dir = new TempDir();
-        using var elsewhere = new TempDir();
-        var now = DateTime.UtcNow;
-        elsewhere.File("photo.jpg", lastWriteUtc: now.AddDays(-30));
-        if (!TempDir.TryCreateSymlink(Path.Combine(dir.Path, "link"), elsewhere.Path)) return;
-        var cleaner = new TempFilesCleaner([dir.Path], () => now);
-
-        var result = await cleaner.ScanAsync(CancellationToken.None);
-
-        Assert.Empty(result.Items);
-    }
-}

@@ -17,10 +17,10 @@ public interface ICleaner
     string Description { get; }
 
     /// <summary>
-    /// Folders this cleaner is allowed to remove files from. The engine refuses
-    /// to remove any file outside these folders, whatever the scan returned.
+    /// The exact folders and file patterns this cleaner may remove from. The
+    /// engine refuses any file these do not cover, whatever the scan returned.
     /// </summary>
-    IReadOnlyList<string> AllowedRoots { get; }
+    IReadOnlyList<ScanTarget> Targets { get; }
 
     Task<ScanResult> ScanAsync(CancellationToken cancellationToken);
 }

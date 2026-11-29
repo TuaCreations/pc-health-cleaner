@@ -5,6 +5,10 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  # Publishing a release on GitHub (Releases > Draft a new release) builds the
+  # installer and attaches it to that release.
+  release:
+    types: [published]
 
 permissions:
   contents: write   # needed to attach the installer to a release on tags
@@ -29,7 +33,9 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          if ("${{ github.ref_type }}" -eq "tag") {
+          if ("${{ github.event_name }}" -eq "release") {
+            $v = "${{ github.event.release.tag_name }}".TrimStart("v")
+          } elseif ("${{ github.ref_type }}" -eq "tag") {
             $v = "${{ github.ref_name }}".TrimStart("v")
           } else {
             $v = ([xml](Get-Content src/PcHealth.App/PcHealth.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
@@ -59,8 +65,8 @@ jobs:
           path: installer-output/*.exe
 
       - name: Attach installer to release
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'release' || github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
           files: installer-output/*.exe
-          generate_release_notes: true

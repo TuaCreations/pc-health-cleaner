@@ -12,7 +12,7 @@ namespace PcHealth.App;
 /// Drives the main window: Scan, review the list, then Clean only what is
 /// still ticked.
 /// </summary>
-public sealed class MainViewModel : ObservableObject
+public sealed class CleanupViewModel : ObservableObject
 {
     private readonly ActionLog _log = new(ActionLog.DefaultDirectory);
     private readonly IReadOnlyList<ICleaner> _cleaners =
@@ -34,7 +34,7 @@ public sealed class MainViewModel : ObservableObject
     private string _recycleBinSummary = "";
     private bool _recycleBinHasItems;
 
-    public MainViewModel()
+    public CleanupViewModel()
     {
         _engine = new CleanEngine(_cleaners, _remover, _log);
         ScanCommand = new RelayCommand(ScanAsync, () => !Busy);

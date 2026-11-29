@@ -15,7 +15,8 @@ public sealed class TempDir : IDisposable
 
     public string File(string relative, string contents = "x", DateTime? lastWriteUtc = null)
     {
-        var full = System.IO.Path.Combine(Path, relative);
+        // Normalize "a/b" to the platform separator so paths match what Windows returns.
+        var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(Path, relative));
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(full)!);
         System.IO.File.WriteAllText(full, contents);
         if (lastWriteUtc is not null)

@@ -36,6 +36,14 @@ Some Windows folders need administrator rights. The app says when that's the cas
 3. Performance checks: startup programs, resource use, drive health, large files, power plan, Windows Update status
 4. Ready to share: health summary, installer, testing on a clean PC
 
+## Installing
+
+Download **PcHealthCleaner-Setup-x.y.z.exe** from the [Releases page](https://github.com/TuaCreations/pc-health-cleaner/releases) and run it. Everything is bundled, so there's nothing else to install. It installs for the current user without an admin prompt (choose "all users" in the installer if you prefer).
+
+Windows SmartScreen may say it "protected your PC" because the installer isn't code-signed. Click **More info**, then **Run anyway**.
+
+To publish a new version: bump `<Version>` in `src/PcHealth.App/PcHealth.App.csproj`, merge, then push a tag like `v1.0.1`. GitHub Actions builds the installer and attaches it to a new release.
+
 ## Building
 
 Requires the .NET 8 SDK on Windows (Visual Studio 2022 17.8 or later works).

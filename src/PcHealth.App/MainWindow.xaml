@@ -5,6 +5,7 @@
         xmlns:views="clr-namespace:PcHealth.App.Views"
         Title="PC Health Cleaner" Height="760" Width="1100" MinHeight="500" MinWidth="780"
         WindowStartupLocation="CenterScreen"
+        Icon="Assets/app.ico"
         Background="{StaticResource Background}"
         Foreground="{StaticResource Text}"
         FontFamily="{StaticResource UiFont}">

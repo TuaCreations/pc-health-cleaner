@@ -94,6 +94,31 @@ public static class SystemInfo
         }
     }
 
+    public static string AppVersion =>
+        typeof(SystemInfo).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
+    /// <summary>e.g. "Windows 11 Home 24H2 (build 26100)".</summary>
+    public static string WindowsVersion()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+            var product = key?.GetValue("ProductName")?.ToString() ?? "Windows";
+            var build = Environment.OSVersion.Version.Build;
+            // Windows 11 still reports "Windows 10" in ProductName; the build number tells them apart.
+            if (build >= 22000)
+            {
+                product = product.Replace("Windows 10", "Windows 11");
+            }
+            var release = key?.GetValue("DisplayVersion")?.ToString();
+            return $"{product}{(release is null ? "" : " " + release)} (build {build})";
+        }
+        catch
+        {
+            return Environment.OSVersion.VersionString;
+        }
+    }
+
     public static void OpenUri(string uri) =>
         Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
 

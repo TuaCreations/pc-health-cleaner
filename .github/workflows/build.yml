@@ -3,7 +3,11 @@ name: Build and test
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
+
+permissions:
+  contents: write   # needed to attach the installer to a release on tags
 
 jobs:
   build:
@@ -21,10 +25,42 @@ jobs:
       - name: Test
         run: dotnet test PcHealthCleaner.sln --configuration Release --no-build
 
+      - name: Work out version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart("v")
+          } else {
+            $v = ([xml](Get-Content src/PcHealth.App/PcHealth.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          }
+          "value=$v" >> $env:GITHUB_OUTPUT
+
+      # Self-contained single file: runs on any 64-bit Windows 10/11 PC with nothing else to install.
       - name: Publish app
-        run: dotnet publish src/PcHealth.App/PcHealth.App.csproj --configuration Release --runtime win-x64 --self-contained false --output publish
+        run: >
+          dotnet publish src/PcHealth.App/PcHealth.App.csproj --configuration Release --runtime win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.version.outputs.value }} --output publish
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc /DAppVersion=${{ steps.version.outputs.value }} /DSourceDir=..\publish installer\PcHealthCleaner.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PcHealthCleaner-win-x64
-          path: publish
+          name: PcHealthCleaner-Setup
+          path: installer-output/*.exe
+
+      - name: Attach installer to release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer-output/*.exe
+          generate_release_notes: true

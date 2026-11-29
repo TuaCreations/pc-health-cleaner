@@ -26,6 +26,7 @@ Some Windows folders need administrator rights. The app says when that's the cas
 
 - **Startup**: every program that starts when you sign in, with an on/off switch. It uses the same switch as Task Manager's Startup tab, so nothing is uninstalled or deleted and every change can be undone (there or here).
 - **Health**: free space and drive health, memory use, power plan, how long since Windows last updated, time since the last restart, and how many startup programs are on. Each item says what to do and can open the right Windows setting. Also shows the top 10 apps using memory and CPU right now.
+- **Duplicates**: finds files with exactly the same contents (size, then a fingerprint of the first 64 KB, then the whole file), whatever their names. The oldest copy of each set is marked Keep, you can't remove every copy, and removed copies go to the Recycle Bin. Hidden folders like AppData are skipped.
 - **Large files**: the 100 biggest files in a folder you pick. Read-only: **Show** opens the file's folder so you decide what to do with it.
 
 ## Roadmap

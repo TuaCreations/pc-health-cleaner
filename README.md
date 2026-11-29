@@ -22,6 +22,12 @@ A free, open Windows app that keeps a PC tidy and fast, without a yearly subscri
 The Recycle Bin card shows its size and can empty it (with a confirmation, since that one is permanent).
 Some Windows folders need administrator rights. The app says when that's the case and offers **Restart as admin**.
 
+## Other tabs
+
+- **Startup**: every program that starts when you sign in, with an on/off switch. It uses the same switch as Task Manager's Startup tab, so nothing is uninstalled or deleted and every change can be undone (there or here).
+- **Health**: free space and drive health, memory use, power plan, how long since Windows last updated, time since the last restart, and how many startup programs are on. Each item says what to do and can open the right Windows setting. Also shows the top 10 apps using memory and CPU right now.
+- **Large files**: the 100 biggest files in a folder you pick. Read-only: **Show** opens the file's folder so you decide what to do with it.
+
 ## Roadmap
 
 1. Foundation and safety: scan, review, clean flow, Recycle Bin, logging, first cleaner (temp files)

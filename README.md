@@ -42,7 +42,7 @@ Download **PcHealthCleaner-Setup-x.y.z.exe** from the [Releases page](https://gi
 
 Windows SmartScreen may say it "protected your PC" because the installer isn't code-signed. Click **More info**, then **Run anyway**.
 
-To publish a new version: bump `<Version>` in `src/PcHealth.App/PcHealth.App.csproj`, merge, then push a tag like `v1.0.1`. GitHub Actions builds the installer and attaches it to a new release.
+To publish a new version: bump `<Version>` in `src/PcHealth.App/PcHealth.App.csproj` and merge. Then on GitHub go to **Releases → Draft a new release**, create a tag like `v1.0.1` on `main`, and press **Publish release**. GitHub Actions builds the installer and attaches it to that release within a few minutes. (Pushing a `v*` tag from the command line works too.)
 
 ## Building
 

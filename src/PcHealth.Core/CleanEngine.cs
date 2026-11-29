@@ -101,7 +101,7 @@ public sealed class CleanEngine
             return new(item, CleanOutcome.SkippedUnsafe, "Unknown cleaner.");
         }
 
-        if (!SafetyGuard.IsSafeToRemove(item.Path, cleaner.AllowedRoots, out var reason))
+        if (!SafetyGuard.IsSafeToRemove(item.Path, cleaner.Targets, out var reason))
         {
             return new(item, CleanOutcome.SkippedUnsafe, reason);
         }

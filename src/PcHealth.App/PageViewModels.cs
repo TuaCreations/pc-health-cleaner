@@ -201,12 +201,17 @@ public sealed class HealthViewModel : ObservableObject, IAutoLoad
     private bool _busy;
     private bool _loaded;
     private string _headline = "Run a check to see how this PC is doing.";
+    private List<HealthCheckResult> _lastChecks = [];
+    private List<AppUsage> _lastApps = [];
 
     public HealthViewModel(StartupService startup)
     {
         _startup = startup;
         RefreshCommand = new RelayCommand(RefreshAsync, () => !Busy);
+        SaveReportCommand = new RelayCommand(SaveReport, () => !Busy && _lastChecks.Count > 0);
     }
+
+    public ICommand SaveReportCommand { get; }
 
     public ObservableCollection<HealthItemViewModel> Checks { get; } = [];
     public ObservableCollection<AppUsageViewModel> TopApps { get; } = [];
@@ -250,10 +255,13 @@ public sealed class HealthViewModel : ObservableObject, IAutoLoad
             }
 
             TopApps.Clear();
-            foreach (var app in usage
-                         .Where(u => !u.Name.Equals("Idle", StringComparison.OrdinalIgnoreCase))
-                         .OrderByDescending(u => u.MemoryBytes)
-                         .Take(10))
+            _lastChecks = checks;
+            _lastApps = usage
+                .Where(u => !u.Name.Equals("Idle", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(u => u.MemoryBytes)
+                .Take(10)
+                .ToList();
+            foreach (var app in _lastApps)
             {
                 TopApps.Add(new AppUsageViewModel(app));
             }
@@ -277,6 +285,40 @@ public sealed class HealthViewModel : ObservableObject, IAutoLoad
             Busy = false;
             CommandManager.InvalidateRequerySuggested();
         }
+    }
+
+    private Task SaveReport()
+    {
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save health report",
+            FileName = $"PC Health Report - {Environment.MachineName} - {DateTime.Now:yyyy-MM-dd}.html",
+            Filter = "Web page (*.html)|*.html",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+        };
+        if (dialog.ShowDialog() != true)
+        {
+            return Task.CompletedTask;
+        }
+
+        try
+        {
+            var html = HealthReport.BuildHtml(
+                Environment.MachineName,
+                SystemInfo.WindowsVersion(),
+                DateTime.Now,
+                _lastChecks,
+                _lastApps,
+                _startup.List().Where(e => e.IsEnabled).Select(e => e.Name),
+                SystemInfo.AppVersion);
+            File.WriteAllText(dialog.FileName, html);
+            SystemInfo.OpenUri(dialog.FileName);
+        }
+        catch (Exception ex)
+        {
+            Headline = $"Couldn't save the report: {ex.Message}";
+        }
+        return Task.CompletedTask;
     }
 
     private List<HealthCheckResult> GatherChecks()

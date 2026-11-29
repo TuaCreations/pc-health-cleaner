@@ -133,3 +133,29 @@ public class InsightTests
         Assert.Equal(300L, chrome.MemoryBytes);
     }
 }
+
+public class HealthReportTests
+{
+    [Fact]
+    public void Report_lists_checks_problems_first_and_escapes_text()
+    {
+        var html = PcHealth.Core.Health.HealthReport.BuildHtml(
+            "MOM-<PC>",
+            "Windows 11",
+            new DateTime(2026, 11, 28, 18, 0, 0),
+            [
+                HealthRules.Uptime(TimeSpan.FromDays(1)),
+                HealthRules.DriveSpace("C:", 100L << 30, 2L << 30),
+            ],
+            [new AppUsage("chrome", 12, 3.5, 2L << 30)],
+            ["OneDrive", "Steam & Co"],
+            "1.0.0");
+
+        Assert.Contains("MOM-&lt;PC&gt;", html);
+        Assert.DoesNotContain("MOM-<PC>", html);
+        Assert.Contains("Steam &amp; Co", html);
+        Assert.Contains("1 problem to fix", html);
+        Assert.True(html.IndexOf("Free space on C:", StringComparison.Ordinal) < html.IndexOf("Time since restart", StringComparison.Ordinal));
+        Assert.Contains("chrome (12)", html);
+    }
+}

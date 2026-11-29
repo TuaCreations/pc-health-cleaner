@@ -21,7 +21,8 @@ public sealed class ShellViewModel : ObservableObject
         Startup = new StartupViewModel(startup);
         Health = new HealthViewModel(startup);
         LargeFiles = new LargeFilesViewModel();
-        Pages = [new("Cleanup", Cleanup), new("Startup", Startup), new("Health", Health), new("Large files", LargeFiles)];
+        Duplicates = new DuplicatesViewModel();
+        Pages = [new("Cleanup", Cleanup), new("Startup", Startup), new("Health", Health), new("Large files", LargeFiles), new("Duplicates", Duplicates)];
         _currentPage = Pages[0];
     }
 
@@ -29,6 +30,7 @@ public sealed class ShellViewModel : ObservableObject
     public StartupViewModel Startup { get; }
     public HealthViewModel Health { get; }
     public LargeFilesViewModel LargeFiles { get; }
+    public DuplicatesViewModel Duplicates { get; }
 
     public IReadOnlyList<PageTab> Pages { get; }
 

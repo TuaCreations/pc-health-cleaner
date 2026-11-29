@@ -25,6 +25,9 @@
         <DataTemplate DataType="{x:Type local:LargeFilesViewModel}">
             <views:LargeFilesView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type local:DuplicatesViewModel}">
+            <views:DuplicatesView />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
